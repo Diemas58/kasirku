@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Kelola daftar produk, harga, stok, dan kategori toko di KasirKu."
+    />
+    <title>Produk — KasirKu</title>
+    <link rel="stylesheet" href="/css/tokens.css" />
+    <link rel="stylesheet" href="/css/base.css" />
+    <link rel="stylesheet" href="/css/pages.css" />
+  </head>
+  <body class="app-body" data-page="products">
+    <header class="app-header">
+      <div class="app-header__inner">
+        <a
+          class="brand brand--light"
+          href="/pages/dashboard.html"
+          aria-label="KasirKu — dashboard"
+        >
+          <span class="brand__mark" aria-hidden="true">
+            <svg
+              viewBox="0 0 24 24"
+              width="22"
+              height="22"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            >
+              <path d="M4 5v14M8 5v14M12 5v10M16 5v14M20 5v14" />
+            </svg>
+          </span>
+          <span>KasirKu</span>
+        </a>
+
+        <div class="app-user">
+          <div class="app-user__meta">
+            <span class="app-user__name" data-user-name>Memuat...</span>
+            <span class="app-user__role" data-user-role>...</span>
+          </div>
+          <button class="btn btn--header" type="button" data-logout>
+            Keluar
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="app-main">
+      <section class="panel state" data-state="loading" role="status">
+        <span class="spinner" aria-hidden="true"></span>
+        <p>Memuat halaman produk...</p>
+      </section>
+
+      <section class="panel state" data-state="error" hidden role="alert">
+        <h2>Gagal memuat halaman</h2>
+        <p data-error-message>
+          Terjadi kesalahan saat memuat data produk.
+        </p>
+        <button class="btn btn--primary" type="button" data-retry>
+          Coba lagi
+        </button>
+      </section>
+
+      <div data-state="content" hidden>
+        <div class="page-head">
+          <div>
+            <p class="eyebrow">Produk</p>
+            <h1>Kelola produk</h1>
+            <p class="page-lead">
+              Tambah, ubah, dan atur stok barang toko Anda.
+            </p>
+          </div>
+          <div class="page-actions">
+            <a class="btn btn--ghost" href="/pages/dashboard.html">
+              Kembali ke dashboard
+            </a>
+            <button class="btn btn--primary" type="button" data-open-product>
+              Tambah produk
+            </button>
+          </div>
+        </div>
+
+        <div id="pesan-halaman" class="alert" role="status" hidden></div>
+
+        <section class="panel product-toolbar" aria-label="Pencarian produk">
+          <div class="toolbar">
+            <div class="form-field toolbar__search">
+              <label for="cari-produk">Cari produk</label>
+              <input
+                id="cari-produk"
+                class="form-control"
+                type="search"
+                placeholder="Nama atau barcode..."
+                maxlength="100"
+                autocomplete="off"
+                data-search
+              />
+            </div>
+            <div class="form-field">
+              <label for="filter-kategori">Kategori</label>
+              <select
+                id="filter-kategori"
+                class="form-control"
+                data-filter-category
+              >
+                <option value="">Semua kategori</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="filter-status">Status</label>
+              <select
+                id="filter-status"
+                class="form-control"
+                data-filter-status
+              >
+                <option value="">Semua status</option>
+                <option value="active">Aktif</option>
+                <option value="inactive">Nonaktif</option>
+              </select>
+            </div>
+            <button
+              class="btn btn--ghost toolbar__action"
+              type="button"
+              data-open-categories
+            >
+              Kelola kategori
+            </button>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="judul-daftar-produk">
+          <div class="section-head">
+            <h2 id="judul-daftar-produk">Daftar produk</h2>
+            <p class="section-meta" data-product-count aria-live="polite"></p>
+          </div>
+
+          <div class="list-state" data-products-loading role="status">
+            <span class="spinner" aria-hidden="true"></span>
+            <span>Memuat produk...</span>
+          </div>
+
+          <div
+            class="state state--compact"
+            data-products-error
+            hidden
+            role="alert"
+          >
+            <p data-products-error-message>Gagal memuat produk.</p>
+            <button
+              class="btn btn--ghost btn--sm"
+              type="button"
+              data-products-retry
+            >
+              Coba lagi
+            </button>
+          </div>
+
+          <div class="state state--compact" data-products-empty hidden>
+            <p class="empty-title" data-empty-title>Belum ada produk</p>
+            <p data-empty-message>
+              Tambahkan produk pertama Anda agar dapat dijual di kasir.
+            </p>
+            <button
+              class="btn btn--ghost btn--sm"
+              type="button"
+              data-clear-filter
+              hidden
+            >
+              Hapus filter
+            </button>
+          </div>
+
+          <div class="table-wrap" data-products-table hidden>
+            <table class="data-table product-table">
+              <caption class="sr-only">
+                Daftar produk toko
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Produk</th>
+                  <th scope="col">Kategori</th>
+                  <th scope="col" class="num">Harga beli</th>
+                  <th scope="col" class="num">Harga jual</th>
+                  <th scope="col" class="num">Stok</th>
+                  <th scope="col">Status</th>
+                  <th scope="col"><span class="sr-only">Aksi</span></th>
+                </tr>
+              </thead>
+              <tbody data-products-body></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <dialog
+      class="modal"
+      id="dialog-produk"
+      aria-labelledby="judul-dialog-produk"
+    >
+      <form class="modal__card" id="form-produk" novalidate>
+        <header class="modal__head">
+          <div>
+            <p class="eyebrow">Produk</p>
+            <h2 id="judul-dialog-produk">Tambah produk</h2>
+          </div>
+          <button
+            class="modal__close"
+            type="button"
+            data-close-dialog
+            aria-label="Tutup dialog produk"
+          >
+            Tutup
+          </button>
+        </header>
+
+        <div class="modal__body">
+          <div id="galat-produk" class="alert alert--error" role="alert" hidden></div>
+
+          <div class="form-grid">
+            <div class="form-field form-field--full">
+              <label for="produk-nama">Nama produk</label>
+              <input
+                id="produk-nama"
+                class="form-control"
+                type="text"
+                maxlength="150"
+                autocomplete="off"
+                required
+              />
+            </div>
+
+            <div class="form-field">
+              <label for="produk-barcode">Barcode</label>
+              <input
+                id="produk-barcode"
+                class="form-control"
+                type="text"
+                maxlength="64"
+                autocomplete="off"
+                spellcheck="false"
+                aria-describedby="petunjuk-barcode"
+                required
+              />
+              <p class="form-hint" id="petunjuk-barcode">
+                Ketik atau pindai barcode. Setiap barcode harus unik.
+              </p>
+            </div>
+
+            <div class="form-field">
+              <label for="produk-kategori">Kategori</label>
+              <select id="produk-kategori" class="form-control">
+                <option value="">Tanpa kategori</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label for="produk-satuan">Satuan</label>
+              <input
+                id="produk-satuan"
+                class="form-control"
+                type="text"
+                maxlength="20"
+                placeholder="pcs"
+                autocomplete="off"
+                required
+              />
+            </div>
+
+            <div class="form-field">
+              <label for="produk-harga-beli">Harga beli (Rp)</label>
+              <input
+                id="produk-harga-beli"
+                class="form-control"
+                type="number"
+                inputmode="numeric"
+                min="0"
+                step="1"
+                required
+              />
+            </div>
+
+            <div class="form-field">
+              <label for="produk-harga-jual">Harga jual (Rp)</label>
+              <input
+                id="produk-harga-jual"
+                class="form-control"
+                type="number"
+                inputmode="numeric"
+                min="0"
+                step="1"
+                required
+              />
+            </div>
+
+            <div class="form-field" data-stock-field>
+              <label for="produk-stok">Stok awal</label>
+              <input
+                id="produk-stok"
+                class="form-control"
+                type="number"
+                inputmode="numeric"
+                min="0"
+                step="1"
+              />
+            </div>
+
+            <div class="form-field" data-stock-note hidden>
+              <span class="form-label">Stok saat ini</span>
+              <p class="form-static" data-stock-current>0</p>
+              <p class="form-hint">
+                Ubah stok melalui tombol Stok agar tercatat riwayatnya.
+              </p>
+            </div>
+
+            <div class="form-field">
+              <label for="produk-stok-minimum">Stok minimum</label>
+              <input
+                id="produk-stok-minimum"
+                class="form-control"
+                type="number"
+                inputmode="numeric"
+                min="0"
+                step="1"
+                required
+              />
+              <p class="form-hint">
+                Stok ditandai menipis jika jumlahnya sama dengan atau di bawah
+                nilai ini.
+              </p>
+            </div>
+
+            <div class="form-field form-field--full">
+              <div class="checkbox-field">
+                <input id="produk-aktif" type="checkbox" checked />
+                <label for="produk-aktif">Produk aktif (dapat dijual)</label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="modal__foot">
+          <button class="btn btn--ghost" type="button" data-close-dialog>
+            Batal
+          </button>
+          <button
+            class="btn btn--primary"
+            type="submit"
+            data-submit-product
+          >
+            Simpan produk
+          </button>
+        </footer>
+      </form>
+    </dialog>
+
+    <dialog class="modal modal--narrow" id="dialog-stok" aria-labelledby="judul-dialog-stok">
+      <form class="modal__card" id="form-stok" novalidate>
+        <header class="modal__head">
+          <div>
+            <p class="eyebrow">Stok</p>
+            <h2 id="judul-dialog-stok">Sesuaikan stok</h2>
+          </div>
+          <button
+            class="modal__close"
+            type="button"
+            data-close-dialog
+            aria-label="Tutup dialog stok"
+          >
+            Tutup
+          </button>
+        </header>
+
+        <div class="modal__body">
+          <div id="galat-stok" class="alert alert--error" role="alert" hidden></div>
+
+          <div class="stock-summary">
+            <p class="form-label">Produk</p>
+            <p class="stock-summary__name" data-stock-name></p>
+            <p class="form-label">Stok saat ini</p>
+            <p class="stock-summary__value">
+              <strong data-stock-now>0</strong>
+              <span data-stock-unit></span>
+            </p>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-field form-field--full">
+              <label for="stok-jenis">Jenis perubahan</label>
+              <select id="stok-jenis" class="form-control" data-stock-type>
+                <option value="in">Stok masuk (menambah stok)</option>
+                <option value="adjust">
+                  Penyesuaian stok (bisa menambah atau mengurangi)
+                </option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label for="stok-jumlah">Jumlah</label>
+              <input
+                id="stok-jumlah"
+                class="form-control"
+                type="number"
+                inputmode="numeric"
+                step="1"
+                required
+              />
+              <p class="form-hint" data-stock-qty-hint>
+                Isi angka positif, misalnya 10.
+              </p>
+            </div>
+
+            <div class="form-field">
+              <label for="stok-catatan">
+                Catatan <span data-stock-note-required hidden>(wajib)</span>
+              </label>
+              <input
+                id="stok-catatan"
+                class="form-control"
+                type="text"
+                maxlength="255"
+                autocomplete="off"
+              />
+              <p class="form-hint" data-stock-note-hint>
+                Contoh: restok dari pemasok.
+              </p>
+            </div>
+          </div>
+
+          <p class="stock-preview" data-stock-preview aria-live="polite">
+            Stok setelah perubahan: —
+          </p>
+        </div>
+
+        <footer class="modal__foot">
+          <button class="btn btn--ghost" type="button" data-close-dialog>
+            Batal
+          </button>
+          <button class="btn btn--primary" type="submit" data-submit-stock>
+            Simpan perubahan stok
+          </button>
+        </footer>
+      </form>
+    </dialog>
+
+    <dialog
+      class="modal modal--narrow"
+      id="dialog-kategori"
+      aria-labelledby="judul-dialog-kategori"
+    >
+      <div class="modal__card">
+        <header class="modal__head">
+          <div>
+            <p class="eyebrow">Kategori</p>
+            <h2 id="judul-dialog-kategori">Kelola kategori</h2>
+          </div>
+          <button
+            class="modal__close"
+            type="button"
+            data-close-dialog
+            aria-label="Tutup dialog kategori"
+          >
+            Tutup
+          </button>
+        </header>
+
+        <div class="modal__body">
+          <div id="galat-kategori" class="alert alert--error" role="alert" hidden></div>
+          <div id="info-kategori" class="alert alert--success" role="status" hidden></div>
+
+          <form id="form-kategori" class="category-form" novalidate>
+            <div class="form-field">
+              <label for="kategori-nama" data-kategori-form-label>
+                Tambah kategori baru
+              </label>
+              <div class="input-action">
+                <input
+                  id="kategori-nama"
+                  class="form-control"
+                  type="text"
+                  maxlength="100"
+                  autocomplete="off"
+                  placeholder="Nama kategori"
+                  required
+                />
+                <button
+                  id="tombol-kategori"
+                  class="btn btn--primary"
+                  type="submit"
+                >
+                  Tambah
+                </button>
+              </div>
+              <button
+                class="btn btn--ghost btn--sm category-cancel"
+                type="button"
+                data-cancel-category
+                hidden
+              >
+                Batal ubah
+              </button>
+            </div>
+          </form>
+
+          <h3 class="category-list-title">Daftar kategori</h3>
+
+          <div class="list-state" data-categories-loading hidden role="status">
+            <span class="spinner" aria-hidden="true"></span>
+            <span>Memuat kategori...</span>
+          </div>
+          <p class="empty-inline" data-categories-empty hidden>
+            Belum ada kategori.
+          </p>
+          <ul class="category-list" data-categories-list></ul>
+        </div>
+
+        <footer class="modal__foot">
+          <button class="btn btn--ghost" type="button" data-close-dialog>
+            Selesai
+          </button>
+        </footer>
+      </div>
+    </dialog>
+
+    <script type="module" src="/js/products.js"></script>
+  </body>
+</html>

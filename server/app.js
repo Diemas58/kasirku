@@ -7,6 +7,8 @@ import { createSessionMiddleware } from './config/session.js';
 import { loadUser, requirePageAuth } from './middleware/auth.js';
 import { createAuthRouter } from './routes/auth.js';
 import usersRouter from './routes/users.js';
+import productsRouter from './routes/products.js';
+import categoriesRouter from './routes/categories.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -15,6 +17,7 @@ const pagesDir = path.join(publicDir, 'pages');
 
 const PAGE_ROLES = {
   'dashboard.html': ['admin'],
+  'products.html': ['admin'],
   'kasir.html': ['admin', 'cashier'],
 };
 
@@ -119,6 +122,8 @@ export function createApp() {
 
   app.use('/api/auth', createAuthRouter());
   app.use('/api/users', usersRouter);
+  app.use('/api/products', productsRouter);
+  app.use('/api/categories', categoriesRouter);
 
   app.use('/api', (_req, res) => {
     res.status(404).json({

@@ -1,7 +1,7 @@
 # KasirKu
 
 Aplikasi kasir berbasis web dengan scan barcode. Proyek dibangun bertahap
-sesuai PRD; status saat ini adalah **Fase 2 — Autentikasi**.
+sesuai PRD; status saat ini adalah **Fase 3 — Produk dan Kategori**.
 
 ## Prasyarat
 
@@ -66,6 +66,30 @@ memakai `httpOnly` dan `sameSite=lax`, dan percobaan login dibatasi 10 kegagalan
 per 15 menit per alamat IP. Sesi disimpan di memori proses server, sehingga
 restart server akan mengakhiri semua sesi aktif.
 
+## Produk dan kategori
+
+- Halaman kelola produk: <http://localhost:3000/pages/products.html> (khusus
+  admin, tersedia tautannya dari dashboard). Kasir yang membukanya mendapat
+  `403`.
+- `GET /api/products` — daftar produk dengan pencarian `q` (nama/barcode) dan
+  filter `category_id`; admin dapat menambah filter `status=active|inactive`.
+  Kasir hanya menerima produk aktif tanpa `cost_price` (harga beli).
+- `GET /api/products/barcode/:code` — cari produk berdasarkan barcode dengan
+  aturan peran yang sama.
+- `POST /api/products` dan `PUT /api/products/:id` — tambah/ubah produk (khusus
+  admin). Barcode harus unik; barcode ganda ditolak `409` dan menyebut produk
+  yang sudah memakainya. Stok awal dicatat sebagai mutasi `in` dengan catatan
+  `Stok awal produk`. Stok tidak dapat diubah langsung lewat `PUT`.
+- `POST /api/products/:id/stock` — stok masuk (`type: "in"`, jumlah positif)
+  atau penyesuaian (`type: "adjust"`, jumlah boleh negatif dan wajib catatan).
+  Stok tidak boleh negatif dan setiap perubahan tercatat di `stock_movements`.
+- `GET/POST/PUT/DELETE /api/categories` — kelola kategori (khusus admin) beserta
+  jumlah produknya. Nama ganda ditolak `409`; kategori yang masih dipakai
+  produk tidak dapat dihapus.
+
+Semua validasi dijalankan di server dan pesan kesalahan ditampilkan dalam
+Bahasa Indonesia.
+
 ## Pengujian
 
 Pastikan MySQL berjalan, lalu jalankan:
@@ -79,7 +103,7 @@ npm test
 - [x] Fase 0 — Persiapan: Git, struktur folder, server Express, koneksi MySQL
 - [x] Fase 1 — Database: `schema.sql`, `seed.sql` (admin, kasir, 10 produk)
 - [x] Fase 2 — Autentikasi: login, logout, sesi, hak akses
-- [ ] Fase 3 — Produk dan kategori
+- [x] Fase 3 — Produk dan kategori
 - [ ] Fase 4 — Scan barcode dan input manual
 - [ ] Fase 5 — Transaksi dan struk
 - [ ] Fase 6 — Riwayat dan void
