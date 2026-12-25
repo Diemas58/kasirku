@@ -61,7 +61,13 @@ export function createApp() {
   const app = express();
 
   app.disable('x-powered-by');
-  app.use(helmet());
+  // HSTS hanya di produksi agar browser pengembang tidak mengunci localhost ke HTTPS.
+  app.use(
+    helmet({
+      strictTransportSecurity:
+        process.env.NODE_ENV === 'production' ? undefined : false,
+    })
+  );
   app.use(express.json({ limit: '100kb' }));
   app.use(express.urlencoded({ extended: false }));
 

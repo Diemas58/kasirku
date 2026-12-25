@@ -3,6 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Halaman kasir KasirKu untuk memindai barcode dan mencari produk."
+    />
     <title>Kasir — KasirKu</title>
     <link rel="stylesheet" href="/css/tokens.css" />
     <link rel="stylesheet" href="/css/base.css" />
@@ -56,25 +60,276 @@
         </button>
       </section>
 
-      <section class="panel" data-state="content" hidden aria-labelledby="judul-halaman">
-        <p class="eyebrow">Kasir</p>
-        <h1 id="judul-halaman">Halaman kasir siap dikembangkan</h1>
-        <p>
-          Sesi Anda sudah aktif. Fitur scan barcode, keranjang belanja, dan
-          pembayaran akan dibangun pada Fase 4–5.
-        </p>
-        <p>
-          Gunakan tombol Keluar di kanan atas untuk mengakhiri sesi pada
-          perangkat ini.
-        </p>
-        <div class="action-row">
-          <a class="btn btn--ghost" href="/pages/dashboard.html" data-admin-only hidden>
-            Ke dashboard admin
-          </a>
+      <div data-state="content" hidden>
+        <div class="page-head">
+          <div>
+            <p class="eyebrow">Kasir</p>
+            <h1>Transaksi penjualan</h1>
+            <p class="page-lead">
+              Pindai barcode produk dengan kamera atau cari manual untuk
+              menemukan produk yang akan dijual.
+            </p>
+          </div>
+          <div class="page-actions">
+            <a
+              class="btn btn--ghost"
+              href="/pages/products.html"
+              data-admin-only
+              hidden
+            >
+              Kelola produk
+            </a>
+            <a
+              class="btn btn--ghost"
+              href="/pages/dashboard.html"
+              data-admin-only
+              hidden
+            >
+              Ke dashboard admin
+            </a>
+          </div>
         </div>
-      </section>
+
+        <div id="pesan-halaman" class="alert" role="status" hidden></div>
+
+        <p class="sr-only" data-scan-announcer aria-live="polite"></p>
+
+        <div class="cashier-grid">
+          <section class="panel scanner-panel" aria-labelledby="judul-scan">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">Scan barcode</p>
+                <h2 id="judul-scan">Pindai produk</h2>
+              </div>
+              <span
+                class="badge badge--muted"
+                data-scan-status
+                role="status"
+                aria-live="polite"
+              >
+                Kamera belum aktif
+              </span>
+            </div>
+
+            <div class="scanner-frame" data-scanner-frame>
+              <div
+                id="pembaca-barcode"
+                class="scanner-viewport"
+                aria-label="Pratinjau kamera untuk memindai barcode"
+              ></div>
+              <div class="scanner-idle" data-scanner-idle>
+                <span class="scanner-idle__icon" aria-hidden="true">
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="28"
+                    height="28"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                  >
+                    <path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3" />
+                    <path d="M7 8v8M10 8v8M13 8v8M16 8v5M18 8v8" />
+                  </svg>
+                </span>
+                <p class="scanner-idle__title">Kamera belum aktif</p>
+                <p class="scanner-idle__text">
+                  Tekan "Mulai scan", lalu arahkan kamera belakang ke barcode
+                  produk.
+                </p>
+              </div>
+            </div>
+
+            <div class="scanner-actions">
+              <button
+                class="btn btn--primary"
+                type="button"
+                data-start-scan
+              >
+                Mulai scan
+              </button>
+              <button
+                class="btn btn--ghost"
+                type="button"
+                data-stop-scan
+                hidden
+              >
+                Hentikan kamera
+              </button>
+            </div>
+
+            <div
+              id="galat-kamera"
+              class="alert alert--error camera-error"
+              role="alert"
+              hidden
+            >
+              <p class="camera-error__title" data-camera-error-title></p>
+              <p data-camera-error-message></p>
+              <ul class="camera-error__steps" data-camera-error-steps></ul>
+              <button
+                class="btn btn--ghost btn--sm"
+                type="button"
+                data-focus-manual
+              >
+                Gunakan input manual
+              </button>
+            </div>
+
+            <p class="form-hint scanner-hint">
+              Format didukung: EAN-13, EAN-8, UPC-A, dan Code 128. Barcode yang
+              sama diabaikan selama 1,5 detik. Kamera di HP memerlukan alamat
+              HTTPS.
+            </p>
+          </section>
+
+          <section class="panel result-panel" aria-labelledby="judul-hasil">
+            <p class="eyebrow">Hasil</p>
+            <h2 id="judul-hasil">Produk terakhir</h2>
+
+            <div class="result-placeholder" data-result-empty>
+              <p class="empty-title">Belum ada produk</p>
+              <p>
+                Pindai barcode atau pilih produk dari input manual. Produk yang
+                ditemukan akan tampil di sini.
+              </p>
+            </div>
+
+            <div class="list-state" data-result-loading hidden role="status">
+              <span class="spinner" aria-hidden="true"></span>
+              <span>Mencari produk...</span>
+            </div>
+
+            <div class="result-found" data-result-found hidden>
+              <span class="badge badge--success" data-result-badge>
+                Produk ditemukan
+              </span>
+              <h3 class="result-name" data-result-name></h3>
+              <p class="result-barcode">
+                <span class="sr-only">Barcode: </span>
+                <code data-result-barcode></code>
+              </p>
+              <dl class="result-details">
+                <div class="result-row">
+                  <dt>Harga jual</dt>
+                  <dd class="result-price" data-result-price></dd>
+                </div>
+                <div class="result-row">
+                  <dt>Stok</dt>
+                  <dd data-result-stock></dd>
+                </div>
+                <div class="result-row">
+                  <dt>Kategori</dt>
+                  <dd data-result-category></dd>
+                </div>
+                <div class="result-row">
+                  <dt>Satuan</dt>
+                  <dd data-result-unit></dd>
+                </div>
+              </dl>
+            </div>
+
+            <div class="result-notice" data-result-notice hidden>
+              <div id="info-hasil" class="alert alert--info" hidden>
+                <p class="result-notice__title" data-notice-title></p>
+                <p data-notice-message></p>
+              </div>
+              <div id="galat-hasil" class="alert alert--error" hidden>
+                <p class="result-notice__title" data-error-title>
+                  Gagal mencari produk
+                </p>
+                <p data-result-error-message></p>
+              </div>
+              <div class="result-actions" data-result-actions hidden>
+                <a
+                  class="btn btn--primary"
+                  data-add-product-link
+                  hidden
+                >
+                  Tambah produk dengan barcode ini
+                </a>
+                <a
+                  class="btn btn--ghost"
+                  data-edit-product-link
+                  hidden
+                >
+                  Buka produk di halaman Produk
+                </a>
+                <button
+                  class="btn btn--ghost"
+                  type="button"
+                  data-retry-lookup
+                  hidden
+                >
+                  Coba lagi
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <section
+            class="panel manual-panel"
+            id="input-manual"
+            aria-labelledby="judul-manual"
+          >
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">Input manual</p>
+                <h2 id="judul-manual">Cari produk</h2>
+              </div>
+            </div>
+            <p class="manual-lead">
+              Kamera tidak tersedia atau izin ditolak? Cari berdasarkan nama
+              produk atau ketik barcode lengkap lalu tekan Enter.
+            </p>
+
+            <form
+              id="form-cari-produk"
+              class="manual-form"
+              data-manual-form
+              novalidate
+            >
+              <div class="form-field">
+                <label for="cari-produk">Nama produk atau barcode</label>
+                <div class="input-action">
+                  <input
+                    id="cari-produk"
+                    class="form-control"
+                    type="search"
+                    maxlength="100"
+                    placeholder="Contoh: Air Mineral atau 8990000000013"
+                    autocomplete="off"
+                    enterkeyhint="search"
+                    data-manual-input
+                  />
+                  <button
+                    class="btn btn--primary"
+                    type="submit"
+                    data-manual-submit
+                  >
+                    Cari
+                  </button>
+                </div>
+              </div>
+            </form>
+
+            <p
+              class="form-hint search-status"
+              data-search-status
+              role="status"
+              aria-live="polite"
+            ></p>
+            <ul
+              class="search-results"
+              data-search-results
+              aria-label="Hasil pencarian produk"
+            ></ul>
+          </section>
+        </div>
+      </div>
     </main>
 
-    <script type="module" src="/js/auth-page.js"></script>
+    <script src="/vendor/html5-qrcode.min.js"></script>
+    <script type="module" src="/js/kasir.js"></script>
   </body>
 </html>

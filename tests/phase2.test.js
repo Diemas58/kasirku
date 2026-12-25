@@ -292,7 +292,9 @@ test('kasir dapat login tetapi ditolak di endpoint dan halaman admin', async () 
   const kasirHtml = await kasirPageResponse.text();
   assert.equal(kasirPageResponse.status, 200);
   assert.match(kasirHtml, /data-page="kasir"/);
-  assert.match(kasirHtml, /Halaman kasir siap dikembangkan/);
+  assert.match(kasirHtml, /id="pembaca-barcode"/);
+  assert.match(kasirHtml, /data-manual-input/);
+  assert.match(kasirHtml, /src="\/vendor\/html5-qrcode\.min\.js"/);
 
   const usersResponse = await getWithCookie(baseUrl, '/api/users', { cookie });
   assert.equal(usersResponse.status, 403);

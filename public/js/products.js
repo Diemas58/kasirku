@@ -96,6 +96,7 @@ const state = {
 let productRequestSeq = 0;
 let searchTimer = null;
 let noticeTimer = null;
+let queryPrefillApplied = false;
 
 function createElement(tag, className, text) {
   const element = document.createElement(tag);
@@ -1134,6 +1135,35 @@ for (const button of logoutButtons) {
   });
 }
 
+function applyQueryPrefill() {
+  if (queryPrefillApplied) return;
+  queryPrefillApplied = true;
+
+  const params = new URLSearchParams(window.location.search);
+  const barcode = (params.get('barcode') || '').trim();
+  const keyword = (params.get('q') || '').trim();
+
+  const barcodeValid =
+    barcode.length > 0 &&
+    barcode.length <= 64 &&
+    !/[\u0000-\u001f\u007f]/.test(barcode);
+
+  if (barcodeValid) {
+    openProductDialog(null);
+    productBarcode.value = barcode;
+    productName.focus();
+    return;
+  }
+
+  const query = keyword || barcode;
+  if (!query) return;
+
+  const trimmed = query.slice(0, 100);
+  searchInput.value = trimmed;
+  state.filters.q = trimmed;
+  loadProducts();
+}
+
 async function init() {
   showPageState('loading');
 
@@ -1158,6 +1188,7 @@ async function init() {
     populateCategorySelects();
     showPageState('content');
     renderProducts();
+    applyQueryPrefill();
   } catch (error) {
     if (handleAuthError(error)) return;
     pageErrorMessage.textContent =

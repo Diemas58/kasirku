@@ -179,6 +179,12 @@ svg {
   color: var(--success);
 }
 
+.alert--warning {
+  background: color-mix(in srgb, var(--caramel) 26%, var(--surface));
+  border-color: var(--caramel);
+  color: var(--coffee-900);
+}
+
 @keyframes spin {
   to {
     transform: rotate(360deg);
