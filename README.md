@@ -1,7 +1,7 @@
 # KasirKu
 
 Aplikasi kasir berbasis web dengan scan barcode. Proyek dibangun bertahap
-sesuai PRD; status saat ini adalah **Fase 1 — Database**.
+sesuai PRD; status saat ini adalah **Fase 2 — Autentikasi**.
 
 ## Prasyarat
 
@@ -34,14 +34,37 @@ npm install
 ```
 
 Salin `.env.example` menjadi `.env`, lalu sesuaikan kredensial MySQL lokal.
-Jangan pernah meng-commit file `.env`.
+`SESSION_SECRET` wajib diisi dengan string acak minimal 32 karakter; server
+menolak start bila kosong. Contoh membuatnya:
+
+```powershell
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
+
+Biarkan `COOKIE_SECURE=false` selama pengembangan lewat HTTP lokal. Ubah
+menjadi `true` (atau jalankan dengan `NODE_ENV=production`) saat aplikasi
+diakses lewat HTTPS. Jangan pernah meng-commit file `.env`.
 
 ```bash
 npm start
 ```
 
-- Halaman utama: <http://localhost:3000>
+- Halaman login: <http://localhost:3000>
 - Pemeriksaan server dan basis data: <http://localhost:3000/api/health>
+- Setelah login, admin diarahkan ke `/pages/dashboard.html` dan kasir ke
+  `/pages/kasir.html`. Kedua halaman menolak akses tanpa sesi.
+
+## Autentikasi
+
+- `POST /api/auth/login` — masuk dengan `username` dan `password`.
+- `POST /api/auth/logout` — keluar dan menghapus sesi.
+- `GET /api/auth/me` — data pengguna yang sedang masuk.
+- `GET /api/users` — daftar pengguna tanpa hash password (khusus admin).
+
+Password diverifikasi dengan bcrypt, ID sesi dibuat ulang saat login, cookie
+memakai `httpOnly` dan `sameSite=lax`, dan percobaan login dibatasi 10 kegagalan
+per 15 menit per alamat IP. Sesi disimpan di memori proses server, sehingga
+restart server akan mengakhiri semua sesi aktif.
 
 ## Pengujian
 
@@ -55,7 +78,7 @@ npm test
 
 - [x] Fase 0 — Persiapan: Git, struktur folder, server Express, koneksi MySQL
 - [x] Fase 1 — Database: `schema.sql`, `seed.sql` (admin, kasir, 10 produk)
-- [ ] Fase 2 — Autentikasi
+- [x] Fase 2 — Autentikasi: login, logout, sesi, hak akses
 - [ ] Fase 3 — Produk dan kategori
 - [ ] Fase 4 — Scan barcode dan input manual
 - [ ] Fase 5 — Transaksi dan struk

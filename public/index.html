@@ -3,23 +3,109 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>KasirKu — Aplikasi Kasir</title>
+    <meta name="description" content="Masuk ke aplikasi kasir KasirKu." />
+    <title>Masuk — KasirKu</title>
     <link rel="stylesheet" href="/css/tokens.css" />
     <link rel="stylesheet" href="/css/base.css" />
+    <link rel="stylesheet" href="/css/pages.css" />
   </head>
-  <body>
-    <main class="placeholder">
-      <section class="placeholder__card" aria-labelledby="judul">
-        <p class="placeholder__eyebrow">KasirKu</p>
-        <h1 id="judul">Persiapan aplikasi selesai</h1>
-        <p class="placeholder__text">
-          Server, basis data, dan struktur proyek sudah siap. Halaman login
-          serta fitur kasir akan tersedia pada fase berikutnya.
+  <body class="auth-body">
+    <main class="auth-shell">
+      <aside class="auth-intro" aria-label="Tentang KasirKu">
+        <p class="eyebrow">Aplikasi kasir scan barcode</p>
+        <p class="auth-intro__title">
+          Catat penjualan lebih cepat, stok tetap terkendali.
         </p>
-        <p class="placeholder__status" role="status">
-          Status server: <strong>aktif</strong>
+        <p class="auth-intro__text">
+          Masuk dengan akun toko Anda untuk mulai melayani transaksi dan
+          memantau stok harian.
+        </p>
+      </aside>
+
+      <section class="auth-card" aria-labelledby="judul-login">
+        <div class="brand">
+          <span class="brand__mark" aria-hidden="true">
+            <svg
+              viewBox="0 0 24 24"
+              width="22"
+              height="22"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            >
+              <path d="M4 5v14M8 5v14M12 5v10M16 5v14M20 5v14" />
+            </svg>
+          </span>
+          <span>KasirKu</span>
+        </div>
+
+        <h1 id="judul-login">Masuk ke akun Anda</h1>
+        <p class="auth-card__lead">
+          Gunakan akun yang diberikan admin toko untuk melanjutkan.
+        </p>
+
+        <div id="pesan-info" class="alert alert--info" role="status" hidden></div>
+        <div id="galat-login" class="alert alert--error" role="alert" hidden></div>
+
+        <form id="form-login" class="form" novalidate>
+          <div class="form-field">
+            <label for="username">Username</label>
+            <input
+              id="username"
+              name="username"
+              class="form-control"
+              type="text"
+              autocomplete="username"
+              autocapitalize="none"
+              spellcheck="false"
+              maxlength="50"
+              required
+              aria-describedby="galat-login"
+            />
+          </div>
+
+          <div class="form-field">
+            <label for="password">Password</label>
+            <div class="password-field">
+              <input
+                id="password"
+                name="password"
+                class="form-control"
+                type="password"
+                autocomplete="current-password"
+                maxlength="200"
+                required
+                aria-describedby="galat-login"
+              />
+              <button
+                id="toggle-password"
+                class="password-toggle"
+                type="button"
+                aria-label="Tampilkan password"
+                aria-pressed="false"
+                aria-controls="password"
+              >
+                Tampilkan
+              </button>
+            </div>
+          </div>
+
+          <button
+            id="tombol-masuk"
+            class="btn btn--primary btn--block"
+            type="submit"
+          >
+            Masuk
+          </button>
+        </form>
+
+        <p class="auth-card__foot">
+          Lupa password? Hubungi admin toko untuk mengatur ulang akun Anda.
         </p>
       </section>
     </main>
+
+    <script type="module" src="/js/login.js"></script>
   </body>
 </html>

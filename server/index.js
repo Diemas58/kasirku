@@ -16,7 +16,15 @@ async function start() {
     process.exit(1);
   }
 
-  const app = createApp();
+  let app;
+  try {
+    app = createApp();
+  } catch (error) {
+    console.error('[konfigurasi] Gagal memulai aplikasi:', error.message);
+    await pool.end().catch(() => {});
+    process.exit(1);
+  }
+
   const server = app.listen(port, host, () => {
     console.log(`KasirKu berjalan di http://localhost:${port}`);
   });

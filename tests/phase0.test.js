@@ -20,14 +20,14 @@ after(async () => {
   await pool.end();
 });
 
-test('GET / menyajikan halaman utama berbahasa Indonesia', async () => {
+test('GET / menyajikan halaman login berbahasa Indonesia', async () => {
   const response = await fetch(`${baseUrl}/`);
   const html = await response.text();
 
   assert.equal(response.status, 200);
   assert.match(response.headers.get('content-type'), /text\/html/);
   assert.match(html, /KasirKu/);
-  assert.match(html, /Persiapan aplikasi selesai/);
+  assert.match(html, /Masuk ke akun Anda/);
 });
 
 test('GET /api/health melaporkan koneksi MySQL aktif', async () => {
