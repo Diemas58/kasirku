@@ -1,0 +1,71 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--cream);
+  color: var(--text);
+  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Roboto, Arial, sans-serif;
+  line-height: 1.5;
+}
+
+.placeholder {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 1.5rem;
+}
+
+.placeholder__card {
+  width: min(100%, 28rem);
+  padding: 2rem 1.5rem;
+  border: 1px solid var(--latte);
+  border-radius: 1rem;
+  background: var(--surface);
+  box-shadow: 0 12px 32px rgb(62 39 35 / 10%);
+  text-align: center;
+}
+
+.placeholder__eyebrow {
+  margin: 0 0 0.5rem;
+  color: var(--coffee-700);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.placeholder__card h1 {
+  margin: 0 0 0.75rem;
+  color: var(--coffee-900);
+  font-size: clamp(1.5rem, 5vw, 2rem);
+  line-height: 1.2;
+}
+
+.placeholder__text {
+  margin: 0 0 1.25rem;
+  color: var(--coffee-800);
+}
+
+.placeholder__status {
+  display: inline-block;
+  margin: 0;
+  padding: 0.5rem 0.875rem;
+  border-radius: 999px;
+  background: var(--latte);
+  color: var(--coffee-900);
+  font-size: 0.875rem;
+}
+
+.placeholder__status strong {
+  color: var(--success);
+}
