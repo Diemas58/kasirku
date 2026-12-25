@@ -1,0 +1,87 @@
+-- Skema database KasirKu sesuai PRD (MySQL 5.7+ / Laragon).
+-- Skrip ini tidak menghapus tabel atau data yang sudah ada.
+
+CREATE DATABASE IF NOT EXISTS kasir_db CHARACTER SET utf8mb4;
+USE kasir_db;
+
+CREATE TABLE IF NOT EXISTS users (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  username VARCHAR(50) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  role ENUM('admin','cashier') NOT NULL,
+  is_active BOOLEAN NOT NULL DEFAULT TRUE,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS categories (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(100) NOT NULL UNIQUE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS products (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  category_id INT NULL,
+  barcode VARCHAR(64) NOT NULL UNIQUE,
+  name VARCHAR(150) NOT NULL,
+  unit VARCHAR(20) NOT NULL DEFAULT 'pcs',
+  cost_price BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  sell_price BIGINT UNSIGNED NOT NULL,
+  stock INT UNSIGNED NOT NULL DEFAULT 0,
+  min_stock INT UNSIGNED NOT NULL DEFAULT 5,
+  is_active BOOLEAN NOT NULL DEFAULT TRUE,
+  FOREIGN KEY (category_id) REFERENCES categories(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS sales (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  invoice_no VARCHAR(30) UNIQUE,
+  request_id CHAR(36) NOT NULL UNIQUE,
+  user_id INT NOT NULL,
+  subtotal BIGINT UNSIGNED NOT NULL,
+  discount BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  total BIGINT UNSIGNED NOT NULL,
+  payment_method ENUM('cash','qris','transfer') NOT NULL,
+  paid_amount BIGINT UNSIGNED NOT NULL,
+  change_amount BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  status ENUM('paid','void') NOT NULL DEFAULT 'paid',
+  void_reason VARCHAR(255) NULL,
+  voided_by INT NULL,
+  voided_at DATETIME NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_sales_date (created_at, status),
+  FOREIGN KEY (user_id) REFERENCES users(id),
+  FOREIGN KEY (voided_by) REFERENCES users(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS sale_items (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  sale_id INT NOT NULL,
+  product_id INT NOT NULL,
+  product_name VARCHAR(150) NOT NULL,
+  cost_price BIGINT UNSIGNED NOT NULL,
+  sell_price BIGINT UNSIGNED NOT NULL,
+  qty INT UNSIGNED NOT NULL,
+  subtotal BIGINT UNSIGNED NOT NULL,
+  FOREIGN KEY (sale_id) REFERENCES sales(id),
+  FOREIGN KEY (product_id) REFERENCES products(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS stock_movements (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  product_id INT NOT NULL,
+  user_id INT NOT NULL,
+  type ENUM('in','sale','void','adjust') NOT NULL,
+  qty_change INT NOT NULL,
+  note VARCHAR(255) NULL,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (product_id) REFERENCES products(id),
+  FOREIGN KEY (user_id) REFERENCES users(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS settings (
+  id TINYINT PRIMARY KEY DEFAULT 1,
+  store_name VARCHAR(100) NOT NULL,
+  address VARCHAR(255) NULL,
+  receipt_note VARCHAR(255) NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
